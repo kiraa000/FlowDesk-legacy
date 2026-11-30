@@ -70,48 +70,22 @@ internal sealed class PaletteShellIndex : IDisposable
     }
     private IReadOnlyList<CommandItem> ReadApps()
     {
-        object? shell = null, folder = null, entries = null;
-        try
+        var result = new List<CommandItem>();
+        foreach (var entry in AppsFolderReader.ReadEntries(Log))
         {
-            shell = Activator.CreateInstance(Type.GetTypeFromProgID("Shell.Application")!);
-            folder = ((dynamic)shell!).NameSpace("shell:AppsFolder");
-            if (folder is null) throw new InvalidOperationException("AppsFolder unavailable.");
-            entries = ((dynamic)folder).Items();
-            var result = new List<CommandItem>();
-            int count = ((dynamic)entries).Count;
-            for (int i = 0; i < count; i++)
+            // Packaged apps need not expose an accessible executable. Do not label the virtual
+            // AppsFolder root as a file location: secondary exists only for real file targets.
+            bool hasPath = !string.IsNullOrWhiteSpace(entry.TargetPath) && Path.IsPathFullyQualified(entry.TargetPath);
+            Func<Task> open = () => LaunchAsync(entry.Identity, Notify), elevate = () => ElevateAsync(hasPath ? entry.TargetPath! : entry.Identity);
+            var actions = new List<PaletteAction> { new("Open", open, "\uE8E5", "Enter"), new("Run as administrator", elevate, "\uEA18", "Ctrl+Enter") };
+            if (hasPath)
             {
-                object? entry = null;
-                try
-                {
-                    entry = ((dynamic)entries).Item(i);
-                    string name = ((dynamic)entry).Name;
-                    string? path = ((dynamic)entry).Path as string;
-                    string? aumid = Property(entry, "System.AppUserModel.ID");
-                    string id = !string.IsNullOrWhiteSpace(aumid) ? aumid : path ?? "";
-                    if (string.IsNullOrWhiteSpace(id) || string.IsNullOrWhiteSpace(name)) continue;
-                    string identity = !string.IsNullOrWhiteSpace(aumid) ? "shell:AppsFolder\\" + aumid :
-                        Path.IsPathFullyQualified(id) || id.StartsWith("shell:", StringComparison.OrdinalIgnoreCase) ? id : "shell:AppsFolder\\" + id;
-                    string? target = Property(entry, "System.Link.TargetParsingPath");
-                    if (string.IsNullOrWhiteSpace(target) && Path.IsPathFullyQualified(id)) target = id;
-                    // Packaged apps need not expose an accessible executable. Do not label the virtual
-                    // AppsFolder root as a file location: secondary exists only for real file targets.
-                    bool hasPath = !string.IsNullOrWhiteSpace(target) && Path.IsPathFullyQualified(target);
-                    Func<Task> open = () => LaunchAsync(identity, Notify), elevate = () => ElevateAsync(hasPath ? target! : identity);
-                    var actions = new List<PaletteAction> { new("Open", open, "\uE8E5", "Enter"), new("Run as administrator", elevate, "\uEA18", "Ctrl+Enter") };
-                    if (hasPath)
-                    {
-                        actions.Add(new("Open file location", () => OpenLocationAsync(target!), "\uE838"));
-                        actions.Add(new("Copy path", () => CopyPath?.Invoke(target!) ?? Task.CompletedTask, "\uE8C8"));
-                    }
-                    result.Add(new("app:" + id, name, "App", CommandKind.App, identity, open, elevate, NamedActions: actions.AsReadOnly()));
-                }
-                catch (Exception ex) { Log(ex); }
-                finally { Release(entry); }
+                actions.Add(new("Open file location", () => OpenLocationAsync(entry.TargetPath!), "\uE838"));
+                actions.Add(new("Copy path", () => CopyPath?.Invoke(entry.TargetPath!) ?? Task.CompletedTask, "\uE8C8"));
             }
-            return result;
+            result.Add(new("app:" + entry.Id, entry.Name, "App", CommandKind.App, entry.Identity, open, elevate, NamedActions: actions.AsReadOnly()));
         }
-        finally { Release(entries); Release(folder); Release(shell); }
+        return result;
     }
     private IReadOnlyList<CommandItem> ReadRecent()
     {
@@ -156,11 +130,6 @@ internal sealed class PaletteShellIndex : IDisposable
         try { using var process = Process.Start(new ProcessStartInfo(target) { UseShellExecute = true, Verb = "runas" }); }
         catch (Win32Exception ex) when (ex.NativeErrorCode == 1223) { /* UAC cancelled */ }
         return Task.CompletedTask;
-    }
-    private string? Property(object entry, string name)
-    {
-        try { return ((dynamic)entry).ExtendedProperty(name) as string; }
-        catch (Exception ex) { Log(ex); return null; }
     }
     public static Task OpenLocationAsync(string target)
     {

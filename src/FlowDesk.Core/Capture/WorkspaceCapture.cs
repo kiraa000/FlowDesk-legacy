@@ -35,7 +35,7 @@ public sealed class WorkspaceCapture(IWindowSystem windows, SessionTracker track
             if (w.Unresolved)
             {
                 result.Add(new(w, new WorkspaceItem { Kind = ItemKind.App, Name = w.Title, Window = saved }, false,
-                    "This app is suspended; open it once and refresh"));
+                    "This Store app is suspended; open it once and refresh, or add it via Installed app"));
                 continue;
             }
             if (w.ClassName == "CabinetWClass")

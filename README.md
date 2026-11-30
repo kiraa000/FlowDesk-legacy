@@ -211,7 +211,7 @@ metadata, passes `/DSourceDir` and `/DOutputDirectory` to ISCC, and expects
 ## Known limits
 
 - Browser tabs can't be read, so exact open tabs are not restored (issue #18). Website items reopen saved links in a new browser window.
-- Some Microsoft Store (packaged) apps cannot be captured or restored reliably yet (issue #16).
+- Store/MSIX apps (such as Calculator) are captured and restored by AppUserModelID when open or added via **Add > App > Installed app**; if a Store app is suspended by Windows before capture, open it once and refresh.
 - Windows of apps running as administrator can't be moved unless FlowDesk also runs as administrator.
 - Workspaces capture windows on all virtual desktops and return each to its saved desktop when the desktop
   backend can move windows; without it, the read-only Windows fallback can see known other desktops but cannot

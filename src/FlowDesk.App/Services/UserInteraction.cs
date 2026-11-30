@@ -79,8 +79,11 @@ public sealed class UserInteraction(Window window, FrameworkElement root) : IUse
         content.Children.Add(name);
         if (item.Kind == ItemKind.App)
         {
-            content.Children.Add(Ui.Text(item.App?.ExePath is { Length: > 0 } exe ? exe : item.App?.Aumid ?? "App unavailable", secondary: true));
-            content.Children.Add(arguments);
+            bool packaged = !string.IsNullOrEmpty(item.App?.Aumid);
+            string info = item.App?.ExePath is { Length: > 0 } exe ? exe
+                : packaged ? $"Store app ({item.App!.Aumid})" : "App unavailable";
+            content.Children.Add(Ui.Text(info, secondary: true));
+            if (!packaged) content.Children.Add(arguments);
         }
         else content.Children.Add(target);
         // Use the same system picker as Add. The dialog stays open and prefilled while browsing.
@@ -135,6 +138,47 @@ public sealed class UserInteraction(Window window, FrameworkElement root) : IUse
         dialog.IsPrimaryButtonEnabled = false;
         list.SelectionChanged += (_, _) => dialog.IsPrimaryButtonEnabled = list.SelectedIndex >= 0;
         return await dialog.ShowAsync() == ContentDialogResult.Primary ? candidates[list.SelectedIndex] : null;
+    }
+    public async Task<InstalledAppChoice?> PickInstalledAppAsync(IReadOnlyList<InstalledAppChoice> apps)
+    {
+        var filter = new TextBox { PlaceholderText = "Search installed apps (for example Calculator)" };
+        var list = new ListView { SelectionMode = ListViewSelectionMode.Single, MaxHeight = 320 };
+        var shown = new List<InstalledAppChoice>();
+        var dialog = Dialog("Pick an installed app", Ui.Stack(), "Add app");
+        dialog.IsPrimaryButtonEnabled = false;
+
+        void Populate(string? query)
+        {
+            shown.Clear();
+            list.Items.Clear();
+            foreach (var app in InstalledAppCatalog.Filter(apps, query))
+            {
+                shown.Add(app);
+                var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 12, Padding = new Thickness(0, 6, 0, 6) };
+                var icon = new Image { Width = 24, Height = 24, VerticalAlignment = VerticalAlignment.Center };
+                IconSource.SetPath(icon, app.ExePath ?? "");
+                IconSource.SetExeName(icon, app.ExePath is { Length: > 0 } exe ? Path.GetFileNameWithoutExtension(exe) : "");
+                IconSource.SetAumid(icon, app.Aumid ?? "");
+                row.Children.Add(IconWithFallback("\uE71D", icon));
+                var text = Ui.Stack(2); text.VerticalAlignment = VerticalAlignment.Center;
+                text.Children.Add(Ui.Text(app.Name, "BodyStrongTextBlockStyle"));
+                string detail = app.IsStoreApp ? "Store app" : Path.GetFileName(app.ExePath ?? "");
+                text.Children.Add(Ui.Text(detail, secondary: true));
+                row.Children.Add(text);
+                var entry = new ListViewItem { Content = row };
+                AutomationProperties.SetName(entry, app.Name + ", " + detail);
+                list.Items.Add(entry);
+            }
+            dialog.IsPrimaryButtonEnabled = false;
+        }
+
+        Populate(null);
+        filter.TextChanged += (_, _) => Populate(filter.Text);
+        list.SelectionChanged += (_, _) => dialog.IsPrimaryButtonEnabled = list.SelectedIndex >= 0;
+        var panel = (StackPanel)dialog.Content;
+        panel.Children.Add(filter);
+        panel.Children.Add(list);
+        return await dialog.ShowAsync() == ContentDialogResult.Primary && list.SelectedIndex >= 0 ? shown[list.SelectedIndex] : null;
     }
     public async Task ShowReportAsync(RestoreReport report, IReadOnlyList<WorkspaceItem> items)
     {
