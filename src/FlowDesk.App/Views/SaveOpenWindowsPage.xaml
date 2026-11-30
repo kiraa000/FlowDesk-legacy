@@ -79,7 +79,7 @@
                                 <Expander Header="Browser links"
                                     Visibility="{Binding IsBrowser, Converter={StaticResource BoolVisibility}}">
                                     <StackPanel Spacing="8">
-                                        <TextBlock Text="Tabs cannot be read. Add pages to reopen, one per line."
+                                        <TextBlock Text="Browsers do not share open tabs with desktop apps. Leave blank to keep this window's tabs while open (or let your browser restore its own session), or add exact links below (one per line) to reopen those pages in a dedicated window for this workspace."
                                             Style="{StaticResource CaptionTextBlockStyle}"
                                             Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                             TextWrapping="Wrap" />

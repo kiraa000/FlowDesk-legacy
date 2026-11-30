@@ -210,7 +210,7 @@ metadata, passes `/DSourceDir` and `/DOutputDirectory` to ISCC, and expects
 
 ## Known limits
 
-- Browser tabs can't be read, so exact open tabs are not restored (issue #18). Website items reopen saved links in a new browser window.
+- Browser tabs can't be read without a browser extension. While a browser stays open, switching workspaces keeps each workspace's own browser window and live tabs intact; for exact pages across browser restarts, use **Website** items (links per workspace) or turn on **Reopen my last tabs** with separate browser profiles.
 - Some Microsoft Store (packaged) apps cannot be captured or restored reliably yet (issue #16).
 - Windows of apps running as administrator can't be moved unless FlowDesk also runs as administrator.
 - Workspaces capture windows on all virtual desktops and return each to its saved desktop when the desktop

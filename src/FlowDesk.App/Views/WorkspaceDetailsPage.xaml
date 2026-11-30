@@ -268,6 +268,11 @@
                                                   IsOn="{Binding ReopenLastTabs, Mode=TwoWay}"
                                                   ToolTipService.ToolTip="Starts the browser with its profile so it restores its own last session."
                                                   AutomationProperties.Name="Reopen my last browser tabs" />
+                                    <TextBlock Text="{Binding BrowserHint}"
+                                               Visibility="{Binding IsBrowser, Converter={StaticResource BoolVisibility}}"
+                                               Style="{StaticResource CaptionTextBlockStyle}"
+                                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                               TextWrapping="Wrap" />
                                 </StackPanel>
                                 <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8">
                                     <Button Content="Edit" Command="{Binding EditCommand}" />

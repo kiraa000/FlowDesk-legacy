@@ -58,6 +58,21 @@ public sealed class BrowserRestoreHelpTests
         Assert.Contains("browser must restore its own tabs", BrowserRestoreHelp.Caveat);
         Assert.Contains("not already running", BrowserRestoreHelp.Caveat);
         Assert.Contains("cannot read tabs", BrowserRestoreHelp.Caveat);
+        Assert.Contains("Website items", BrowserRestoreHelp.Caveat);
+        Assert.Contains("separate browser profiles", BrowserRestoreHelp.Caveat);
+    }
+
+    [Fact]
+    public void ItemHintDistinguishesSessionRestoreAndBlankColdStart()
+    {
+        string onHint = BrowserRestoreHelp.ItemHint(reopenLastTabs: true);
+        string offHint = BrowserRestoreHelp.ItemHint(reopenLastTabs: false);
+
+        Assert.Contains("session restore", onHint);
+        Assert.Contains("Website item", onHint);
+        Assert.Contains("blank window", offHint);
+        Assert.Contains("Website item", offHint);
+        Assert.NotEqual(onHint, offHint);
     }
 
     [Fact]

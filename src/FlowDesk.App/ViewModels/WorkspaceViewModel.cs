@@ -181,9 +181,11 @@ public partial class ItemViewModel : ObservableObject
     public string Position => ItemDisplay.Position(model, owner.Services.Windows.DisplayNames.For(
         model.Window?.MonitorDevice ?? "", model.Window?.MonitorStableId, model.Window?.MonitorName));
     public bool IsBrowser => BrowserRestoreHelp.IsBrowserItem(model);
+    public string BrowserHint => BrowserRestoreHelp.ItemHint(ReopenLastTabs);
     [ObservableProperty] public partial bool ReopenLastTabs { get; set; }
     partial void OnReopenLastTabsChanged(bool value)
     {
+        OnPropertyChanged(nameof(BrowserHint));
         if (initializing) return;
         model.ReopenLastTabs = value;
         owner.Services.Changed();
