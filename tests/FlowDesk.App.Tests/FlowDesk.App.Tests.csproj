@@ -78,6 +78,8 @@
     <Compile Include="..\..\src\FlowDesk.App\Services\PaletteV3Sources.cs" Link="PaletteV3Sources.cs" />
     <Compile Include="..\..\src\FlowDesk.App\Services\ClipboardTextReader.cs" Link="ClipboardTextReader.cs" />
     <Compile Include="..\..\src\FlowDesk.App\Services\ClipboardPrivacyReader.cs" Link="ClipboardPrivacyReader.cs" />
+    <Compile Include="..\..\src\FlowDesk.App\Services\AppsFolderReader.cs" Link="AppsFolderReader.cs" />
+    <Compile Include="..\..\src\FlowDesk.App\Services\InstalledAppCatalog.cs" Link="InstalledAppCatalog.cs" />
     <Compile Include="..\..\src\FlowDesk.App\ViewModels\CalmScanSession.cs" Link="CalmScanSession.cs" />
     <Compile Include="..\..\src\FlowDesk.App\Services\CrashLog.cs" Link="CrashLog.cs" />
     <Compile Include="..\..\src\FlowDesk.App\Services\ActivationRouter.cs" Link="ActivationRouter.cs" />

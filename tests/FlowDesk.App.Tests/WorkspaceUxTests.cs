@@ -51,5 +51,11 @@ public sealed class WorkspaceUxTests
         Assert.Null(WorkspaceItemEdits.Apply(app, "App", "ignored", "new", _ => false, _ => false, out var edited));
         Assert.Equal("new", edited.App!.Arguments); Assert.Equal("old", app.App.Arguments);
         Assert.Equal("app.exe", edited.App.ExePath);
+
+        var storeApp = new WorkspaceItem { Name = "Calculator", App = new() { ExePath = "", Aumid = "Microsoft.WindowsCalculator_8wekyb3d8bbwe!App" } };
+        Assert.Null(WorkspaceItemEdits.Apply(storeApp, " Calc ", "ignored", "--unused", _ => false, _ => false, out var editedStore));
+        Assert.Equal("Calc", editedStore.Name);
+        Assert.Equal("Microsoft.WindowsCalculator_8wekyb3d8bbwe!App", editedStore.App!.Aumid);
+        Assert.Null(editedStore.App.Arguments);
     }
 }

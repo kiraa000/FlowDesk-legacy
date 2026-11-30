@@ -112,6 +112,21 @@ public partial class WorkspaceDetailsViewModel(AppViewModels owner) : Observable
         workspace.Model.Items.Add(selected.Item.Clone()); workspace.ReloadItems(); owner.Services.Changed();
         owner.RefreshBrowserNotice(workspace);
     });
+    [RelayCommand]
+    private async Task AddInstalledAsync() => await owner.ExecuteAsync(async () =>
+    {
+        if (Workspace is not { } workspace) return;
+        var choices = await Task.Run(() => InstalledAppCatalog.BuildChoices(AppsFolderReader.ReadEntriesSta()));
+        if (choices.Count == 0)
+        {
+            owner.ShowStatus("No installed apps could be read. Browse for an executable instead."); return;
+        }
+        var selected = await owner.Ui.PickInstalledAppAsync(choices);
+        if (selected is null) return;
+        workspace.Model.Items.Add(InstalledAppCatalog.ToWorkspaceItem(selected));
+        workspace.ReloadItems(); owner.Services.Changed();
+        owner.RefreshBrowserNotice(workspace);
+    });
 }
 
 public sealed record GlyphOption(string Label, string Glyph);

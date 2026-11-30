@@ -202,6 +202,7 @@
                         <MenuFlyout>
                             <MenuFlyoutSubItem Text="App">
                                 <MenuFlyoutItem Text="Running app" Command="{Binding AddRunningCommand}" />
+                                <MenuFlyoutItem Text="Installed app" Command="{Binding AddInstalledCommand}" />
                                 <MenuFlyoutItem Text="Browse for .exe" Command="{Binding AddAppCommand}" />
                             </MenuFlyoutSubItem>
                             <MenuFlyoutItem Text="Website" Command="{Binding AddWebsiteCommand}" />
