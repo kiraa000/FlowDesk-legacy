@@ -44,7 +44,15 @@ public static class BrowserRestoreHelp
         "FlowDesk starts the browser with its profile and no links, so the browser must restore its own tabs. " +
         "It only restores when the browser is not already running; if it is, FlowDesk reuses its open windows. " +
         "Several windows may come back: FlowDesk matches them by title and leaves extras where the browser puts them. " +
-        "FlowDesk cannot read tabs or change browser settings.";
+        "FlowDesk cannot read tabs or change browser settings—while open, each workspace keeps its own window and tabs, " +
+        "and for exact pages after a browser restart use Website items (links per workspace) or separate browser profiles.";
+
+    /// <summary>Inline explanation shown under a browser item's Reopen my last tabs switch.</summary>
+    public static string ItemHint(bool reopenLastTabs) => reopenLastTabs
+        ? "Keeps this window's tabs while open, and uses your browser's own session restore on a cold start. " +
+          "For exact pages per workspace across restarts, add a Website item or use a separate browser profile."
+        : "Keeps this window's tabs while open, and opens a blank window on a cold start. " +
+          "Add a Website item to reopen specific pages for this workspace.";
 
     /// <summary>The one-line InfoBar message; the per-browser steps and caveat live behind "Learn more".</summary>
     public const string CompactSummary =
